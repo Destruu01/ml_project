@@ -9,6 +9,17 @@ from sklearn.preprocessing import LabelEncoder
 
 TARGET = "Exited"
 COLUMNS_TO_DROP = ["RowNumber", "CustomerId", "Surname", "Geography"]
+FEATURES = [
+    "CreditScore",
+    "Gender",
+    "Age",
+    "Tenure",
+    "Balance",
+    "NumOfProducts",
+    "HasCrCard",
+    "IsActiveMember",
+    "EstimatedSalary",
+]
 
 
 def prepare_data(csv_path="Churn_Modelling.csv", test_size=0.2, random_state=1):
@@ -75,3 +86,20 @@ def load_model(path="classifier.joblib"):
     model = joblib.load(path)
     print(f"Modèle chargé : {path}")
     return model
+
+
+def predict(model, features):
+    """Prédit le churn d'un client.
+
+    Args:
+        model: modèle entraîné.
+        features (dict): valeurs des 9 variables (voir FEATURES).
+
+    Returns:
+        int: 1 si le client risque de partir, 0 sinon.
+    """
+    missing = [name for name in FEATURES if name not in features]
+    if missing:
+        raise ValueError(f"Variables manquantes : {missing}")
+    df = pd.DataFrame([features], columns=FEATURES)
+    return int(model.predict(df)[0])
